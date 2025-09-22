@@ -1,7 +1,8 @@
 // Homepage & Map()
 import MovieCard from "../components/MovieCard";
 // hook
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { searchMovies, getPopularMovies } from "../services/api";
 import "../css/Home.css";
 
 // nampilin beberapa banyak movie sama bisa search movie
@@ -12,11 +13,9 @@ function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   // array of different movies
   // rendering lots of movies dynamically
-  const movies = [
-    { id: 1, title: "John Wick", release_date: "2020" },
-    { id: 2, title: "Terminator", release_date: "2020" },
-    { id: 3, title: "The Matrix", release_date: "2020" },
-  ];
+
+  //   use effect itu menentukan kapan suatu function berjalan
+  const movies = getPopularMovies();
 
   //   making a function for the onSubmit search form
   const handleSearch = (e) => {

@@ -589,4 +589,22 @@ createRoot(document.getElementById("root")).render(
 
 ## Fetching Movies from an API
 
-API Movie : https://www.themoviedb.org/
+- API Movie : https://www.themoviedb.org/
+
+- Membuat akun : https://www.themoviedb.org/signup
+
+- Verifikasi Akun
+
+- Login ulang dengan akun yang sudah dibuat.
+
+- Kalau sudah login pergi ke setting : https://www.themoviedb.org/settings/account
+
+- Cari pilihan API
+
+![alt text](./doc-img/image-api.png)
+
+- Nanti pilih request API nanti diminta buat isi form. isi asal aja enggak apa.
+
+- Jika sudah selanjutnya kita bikin folder baru namanya services di dalam src src\services.
+
+- Membuat new file dalam folder services dengan api.js
