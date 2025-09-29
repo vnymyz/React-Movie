@@ -11,50 +11,79 @@ function Home() {
   // state itu ibaratnya kek logic nya dia nanti bakal gimana
   // setiap perubahan state semua component nya bakalan re rendered
   const [searchQuery, setSearchQuery] = useState("");
-  // array of different movies
-  // rendering lots of movies dynamically
+  const [movies, setMovies] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  //   use effect itu menentukan kapan suatu function berjalan
-  const movies = getPopularMovies();
+  // pass function dan pass some arrays
+  // intinya kalau di dalem [] enggak ada yaudah dia gk bakal jalanin apa2
+  // common make useeffect buat manggil api
+  // useEffect ini buat loading semua movie nya
+  useEffect(() => {
+    const loadPopularMovies = async () => {
+      try {
+        const popularMovies = await getPopularMovies();
+        setMovies(popularMovies);
+      } catch (err) {
+        console.log(err);
+        setError("Failed to load movies... ");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPopularMovies();
+  }, []);
 
   //   making a function for the onSubmit search form
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     // prevent default behaviour so it doesnt actually update the page
     // intinya enggak nge reload page dari ulang pas di submit
     e.preventDefault();
-    alert(searchQuery);
-    setSearchQuery("");
+    if (!searchQuery.trim()) return;
+    if (loading) return;
+
+    // semisal kalau kita search ada input nya atau ada string atau karakter
+    setLoading(true);
+    try {
+      const searchResults = await searchMovies(searchQuery);
+      setMovies(searchResults);
+      setError(null);
+    } catch (err) {
+      console.log(err);
+      setError("Failed to search movies...");
+    } finally {
+      setLoading(false);
+    }
   };
+
   //   display all movies
   return (
     <div className="home">
-      {/* form search */}
       <form onSubmit={handleSearch} className="search-form">
         <input
           type="text"
-          placeholder="Search for Movies...."
+          placeholder="Search for movies..."
           className="search-input"
           value={searchQuery}
-          //   this onchange is to update everytime u search something and get the data
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        {/* button for submitting the search form */}
         <button type="submit" className="search-button">
           Search
         </button>
       </form>
-      {/* render array dynamically */}
-      <div className="movies-grid">
-        {movies.map(
-          (movie) =>
-            // displaying components every single movies
-            // conditional rendering biar judul yg dicari itu yg muncul aja
-            // jadi pas nyari judul lgsg muncul kalau enggak nyari display semua
-            movie.title.toLowerCase().startsWith(searchQuery) && (
-              <MovieCard movie={movie} key={movie.id} />
-            )
-        )}
-      </div>
+
+      {error && <div className="error-message">{error}</div>}
+
+      {loading ? (
+        <div className="loading">Loading...</div>
+      ) : (
+        <div className="movies-grid">
+          {movies.map((movie) => (
+            <MovieCard movie={movie} key={movie.id} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
